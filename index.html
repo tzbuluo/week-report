@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运营商合作进展追踪工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --danger: #fa5151;
+            --warning: #ffc300;
+            --success: #07c160;
+            --gray-1: #f7f8fa;
+            --gray-2: #ededed;
+            --gray-3: #c8c9cc;
+            --gray-4: #969799;
+            --gray-5: #646566;
+            --gray-6: #323233;
+            --mobile: #ff6b6b;
+            --unicom: #e74c3c;
+            --telecom: #3498db;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--gray-1);
+            color: var(--gray-6);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.3);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .week-selector label {
+            font-size: 14px;
+        }
+
+        .week-selector input {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--gray-6);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 16px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-5);
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .operator-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .operator-badge.mobile {
+            background: var(--mobile);
+        }
+
+        .operator-badge.unicom {
+            background: var(--unicom);
+        }
+
+        .operator-badge.telecom {
+            background: var(--telecom);
+        }
+
+        /* Intent Badge */
+        .intent-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .intent-high {
+            background: #e8f8ef;
+            color: var(--success);
+        }
+
+        .intent-medium {
+            background: #fff8e6;
+            color: #e6a23c;
+        }
+
+        .intent-low {
+            background: #fef0f0;
+            color: var(--danger);
+        }
+
+        /* Role Section */
+        .role-section {
+            border: 1px solid var(--gray-2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .role-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .role-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .role-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--gray-6);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: var(--gray-5);
+            margin-bottom: 8px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--gray-2);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--gray-6);
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--gray-2);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--gray-6);
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--gray-2);
+            color: var(--gray-6);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-3);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        /* Summary Section */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .summary-card .operator-name {
+            font-size: 14px;
+            color: var(--gray-5);
+            margin-bottom: 8px;
+        }
+
+        .summary-card .intent-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .summary-card .intent-label {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        /* Report Section */
+        .report-preview {
+            background: var(--gray-1);
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        /* History Section */
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border: 1px solid var(--gray-2);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary);
+            background: rgba(7, 193, 96, 0.02);
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-week {
+            font-weight: 600;
+            color: var(--gray-6);
+        }
+
+        .history-intents {
+            display: flex;
+            gap: 8px;
+        }
+
+        .history-intent {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: var(--gray-6);
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--gray-2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--gray-5);
+        }
+
+        .modal-close:hover {
+            background: var(--gray-3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-4);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: none;
+                width: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🤝 运营商合作进展追踪</h1>
+            <p>微信支付 × 摇一摇积分合作项目</p>
+            <div class="week-selector">
+                <label>当前周次：</label>
+                <input type="week" id="currentWeek">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" data-tab="input">📝 进展录入</div>
+            <div class="tab" data-tab="report">📊 生成周报</div>
+            <div class="tab" data-tab="history">📅 历史记录</div>
+        </div>
+
+        <!-- Tab Content: 进展录入 -->
+        <div id="input" class="tab-content active">
+            <!-- 中国移动 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="operator-badge mobile">中国移动</span>
+                    </div>
+                    <span id="mobile-intent" class="intent-badge intent-medium">中意向</span>
+                </div>
+
+                <!-- 集团运营中心 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">🏢 集团运营中心</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="mobile-group-status" onchange="updateIntent('mobile')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="mobile-group-progress" placeholder="请输入本周与集团运营中心的沟通进展..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 中移金科 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">💰 中移金科</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="mobile-fintech-status" onchange="updateIntent('mobile')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="mobile-fintech-progress" placeholder="请输入本周与中移金科的沟通进展..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 服务商 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">🔧 服务商</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="mobile-service-status" onchange="updateIntent('mobile')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="mobile-service-progress" placeholder="请输入本周与服务商的沟通进展..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中国联通 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="operator-badge unicom">中国联通</span>
+                    </div>
+                    <span id="unicom-intent" class="intent-badge intent-medium">中意向</span>
+                </div>
+
+                <!-- 在线公司 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">🌐 在线公司</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="unicom-online-status" onchange="updateIntent('unicom')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="unicom-online-progress" placeholder="请输入本周与在线公司的沟通进展..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 服务商 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">🔧 服务商</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="unicom-service-status" onchange="updateIntent('unicom')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="unicom-service-progress" placeholder="请输入本周与服务商的沟通进展..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中国电信 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="operator-badge telecom">中国电信</span>
+                    </div>
+                    <span id="telecom-intent" class="intent-badge intent-medium">中意向</span>
+                </div>
+
+                <!-- 集团全区中心 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">🏛️ 集团全区中心</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="telecom-group-status" onchange="updateIntent('telecom')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="telecom-group-progress" placeholder="请输入本周与集团全区中心的沟通进展..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 服务商 -->
+                <div class="role-section">
+                    <div class="role-header">
+                        <span class="role-name">🔧 服务商</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">沟通状态</label>
+                        <select class="form-select" id="telecom-service-status" onchange="updateIntent('telecom')">
+                            <option value="4">积极推进 - 对接顺畅，有明确时间表</option>
+                            <option value="3" selected>正常沟通 - 保持联系，逐步推进</option>
+                            <option value="2">进展缓慢 - 响应延迟，推进困难</option>
+                            <option value="1">暂无响应 - 未回复或明确拒绝</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">本周进展</label>
+                        <textarea class="form-textarea" id="telecom-service-progress" placeholder="请输入本周与服务商的沟通进展..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下周计划 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📋 下周计划</div>
+                </div>
+                <div class="form-group">
+                    <textarea class="form-textarea" id="next-week-plan" placeholder="请输入下周的工作计划..." style="min-height: 120px;"></textarea>
+                </div>
+            </div>
+
+            <!-- 保存按钮 -->
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="saveProgress()">💾 保存本周进展</button>
+                <button class="btn btn-secondary" onclick="clearForm()">🗑️ 清空表单</button>
+            </div>
+        </div>
+
+        <!-- Tab Content: 生成周报 -->
+        <div id="report" class="tab-content">
+            <!-- 意向概览 -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="operator-name">中国移动</div>
+                    <div class="intent-value" id="report-mobile-score">3.0</div>
+                    <span class="intent-label intent-medium" id="report-mobile-label">中意向</span>
+                </div>
+                <div class="summary-card">
+                    <div class="operator-name">中国联通</div>
+                    <div class="intent-value" id="report-unicom-score">3.0</div>
+                    <span class="intent-label intent-medium" id="report-unicom-label">中意向</span>
+                </div>
+                <div class="summary-card">
+                    <div class="operator-name">中国电信</div>
+                    <div class="intent-value" id="report-telecom-score">3.0</div>
+                    <span class="intent-label intent-medium" id="report-telecom-label">中意向</span>
+                </div>
+            </div>
+
+            <!-- 周报预览 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📄 周报预览</div>
+                </div>
+                <div class="report-preview" id="report-preview">
+                    请先录入本周进展，再生成周报。
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="generateReport()">🔄 生成周报</button>
+                    <button class="btn btn-outline" onclick="copyReport()">📋 复制周报</button>
+                    <button class="btn btn-secondary" onclick="downloadReport()">⬇️ 下载周报</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: 历史记录 -->
+        <div id="history" class="tab-content">
+            <!-- 趋势图 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📈 意向趋势</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 历史列表 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📅 历史周报</div>
+                </div>
+                <div class="history-list" id="history-list">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        <p>暂无历史记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="historyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">周报详情</div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="report-preview" id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // 数据结构
+        const OPERATORS = {
+            mobile: {
+                name: '中国移动',
+                roles: [
+                    { id: 'group', name: '集团运营中心' },
+                    { id: 'fintech', name: '中移金科' },
+                    { id: 'service', name: '服务商' }
+                ]
+            },
+            unicom: {
+                name: '中国联通',
+                roles: [
+                    { id: 'online', name: '在线公司' },
+                    { id: 'service', name: '服务商' }
+                ]
+            },
+            telecom: {
+                name: '中国电信',
+                roles: [
+                    { id: 'group', name: '集团全区中心' },
+                    { id: 'service', name: '服务商' }
+                ]
+            }
+        };
+
+        const STATUS_LABELS = {
+            4: '积极推进',
+            3: '正常沟通',
+            2: '进展缓慢',
+            1: '暂无响应'
+        };
+
+        let chart = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initWeekSelector();
+            initTabs();
+            loadSavedData();
+            updateAllIntents();
+            renderHistoryList();
+            renderTrendChart();
+        });
+
+        // 初始化周次选择器
+        function initWeekSelector() {
+            const weekInput = document.getElementById('currentWeek');
+            const now = new Date();
+            const year = now.getFullYear();
+            const week = getWeekNumber(now);
+            weekInput.value = `${year}-W${week.toString().padStart(2, '0')}`;
+        }
+
+        // 获取周数
+        function getWeekNumber(date) {
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        // 格式化周次显示
+        function formatWeek(weekValue) {
+            if (!weekValue) return '';
+            const [year, week] = weekValue.split('-W');
+            return `${year}年第${parseInt(week)}周`;
+        }
+
+        // Tab切换
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const tabId = tab.dataset.tab;
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.getElementById(tabId).classList.add('active');
+
+                    if (tabId === 'report') {
+                        generateReport();
+                    } else if (tabId === 'history') {
+                        renderHistoryList();
+                        renderTrendChart();
+                    }
+                });
+            });
+        }
+
+        // 计算运营商意向
+        function calculateIntent(operator) {
+            const roles = OPERATORS[operator].roles;
+            let total = 0;
+            roles.forEach(role => {
+                const statusEl = document.getElementById(`${operator}-${role.id}-status`);
+                if (statusEl) {
+                    total += parseInt(statusEl.value);
+                }
+            });
+            return (total / roles.length).toFixed(1);
+        }
+
+        // 获取意向等级
+        function getIntentLevel(score) {
+            if (score >= 3.5) return { label: '高意向', class: 'intent-high' };
+            if (score >= 2.5) return { label: '中意向', class: 'intent-medium' };
+            return { label: '低意向', class: 'intent-low' };
+        }
+
+        // 更新单个运营商意向
+        function updateIntent(operator) {
+            const score = calculateIntent(operator);
+            const level = getIntentLevel(score);
+            const badge = document.getElementById(`${operator}-intent`);
+            if (badge) {
+                badge.textContent = level.label;
+                badge.className = `intent-badge ${level.class}`;
+            }
+        }
+
+        // 更新所有意向
+        function updateAllIntents() {
+            ['mobile', 'unicom', 'telecom'].forEach(updateIntent);
+        }
+
+        // 收集表单数据
+        function collectFormData() {
+            const week = document.getElementById('currentWeek').value;
+            const data = {
+                week,
+                weekDisplay: formatWeek(week),
+                timestamp: new Date().toISOString(),
+                operators: {}
+            };
+
+            Object.keys(OPERATORS).forEach(op => {
+                data.operators[op] = {
+                    name: OPERATORS[op].name,
+                    roles: {},
+                    intent: parseFloat(calculateIntent(op))
+                };
+
+                OPERATORS[op].roles.forEach(role => {
+                    const statusEl = document.getElementById(`${op}-${role.id}-status`);
+                    const progressEl = document.getElementById(`${op}-${role.id}-progress`);
+                    data.operators[op].roles[role.id] = {
+                        name: role.name,
+                        status: parseInt(statusEl?.value || 3),
+                        statusLabel: STATUS_LABELS[statusEl?.value || 3],
+                        progress: progressEl?.value || ''
+                    };
+                });
+            });
+
+            data.nextWeekPlan = document.getElementById('next-week-plan')?.value || '';
+            return data;
+        }
+
+        // 保存进展
+        function saveProgress() {
+            const data = collectFormData();
+            if (!data.week) {
+                showToast('请选择周次', 'error');
+                return;
+            }
+
+            // 获取现有数据
+            const history = JSON.parse(localStorage.getItem('operatorProgress') || '[]');
+            
+            // 检查是否已存在该周数据
+            const existingIndex = history.findIndex(h => h.week === data.week);
+            if (existingIndex >= 0) {
+                history[existingIndex] = data;
+            } else {
+                history.push(data);
+            }
+
+            // 按周排序
+            history.sort((a, b) => a.week.localeCompare(b.week));
+
+            localStorage.setItem('operatorProgress', JSON.stringify(history));
+            showToast('保存成功！', 'success');
+            renderHistoryList();
+            renderTrendChart();
+        }
+
+        // 加载已保存的数据
+        function loadSavedData() {
+            const week = document.getElementById('currentWeek').value;
+            const history = JSON.parse(localStorage.getItem('operatorProgress') || '[]');
+            const currentData = history.find(h => h.week === week);
+
+            if (currentData) {
+                Object.keys(OPERATORS).forEach(op => {
+                    const opData = currentData.operators[op];
+                    if (opData) {
+                        OPERATORS[op].roles.forEach(role => {
+                            const roleData = opData.roles[role.id];
+                            if (roleData) {
+                                const statusEl = document.getElementById(`${op}-${role.id}-status`);
+                                const progressEl = document.getElementById(`${op}-${role.id}-progress`);
+                                if (statusEl) statusEl.value = roleData.status;
+                                if (progressEl) progressEl.value = roleData.progress;
+                            }
+                        });
+                    }
+                });
+
+                document.getElementById('next-week-plan').value = currentData.nextWeekPlan || '';
+                updateAllIntents();
+            }
+        }
+
+        // 周次变化时重新加载数据
+        document.getElementById('currentWeek')?.addEventListener('change', loadSavedData);
+
+        // 清空表单
+        function clearForm() {
+            document.querySelectorAll('.form-select').forEach(el => el.value = '3');
+            document.querySelectorAll('.form-textarea').forEach(el => el.value = '');
+            updateAllIntents();
+            showToast('表单已清空');
+        }
+
+        // 生成周报
+        function generateReport() {
+            const data = collectFormData();
+            
+            // 更新概览卡片
+            ['mobile', 'unicom', 'telecom'].forEach(op => {
+                const score = data.operators[op].intent;
+                const level = getIntentLevel(score);
+                document.getElementById(`report-${op}-score`).textContent = score.toFixed(1);
+                const label = document.getElementById(`report-${op}-label`);
+                label.textContent = level.label;
+                label.className = `intent-label ${level.class}`;
+            });
+
+            // 生成周报文本
+            let report = `【运营商合作周报】${data.weekDisplay}\n`;
+            report += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+            // 本周进展概要
+            report += `📊 本周进展概要\n`;
+            report += `─────────────────\n`;
+            Object.keys(OPERATORS).forEach(op => {
+                const opData = data.operators[op];
+                const level = getIntentLevel(opData.intent);
+                report += `• ${opData.name}：${level.label}（${opData.intent.toFixed(1)}分）\n`;
+            });
+            report += `\n`;
+
+            // 详细进展
+            report += `📝 详细进展\n`;
+            report += `─────────────────\n`;
+            Object.keys(OPERATORS).forEach(op => {
+                const opData = data.operators[op];
+                report += `\n【${opData.name}】\n`;
+                
+                Object.keys(opData.roles).forEach(roleId => {
+                    const role = opData.roles[roleId];
+                    report += `▸ ${role.name}（${role.statusLabel}）\n`;
+                    if (role.progress.trim()) {
+                        report += `  ${role.progress.trim()}\n`;
+                    }
+                });
+            });
+
+            // 下周计划
+            if (data.nextWeekPlan.trim()) {
+                report += `\n📋 下周计划\n`;
+                report += `─────────────────\n`;
+                report += data.nextWeekPlan.trim() + '\n';
+            }
+
+            report += `\n━━━━━━━━━━━━━━━━━━━━\n`;
+            report += `生成时间：${new Date().toLocaleString('zh-CN')}\n`;
+
+            document.getElementById('report-preview').textContent = report;
+            return report;
+        }
+
+        // 复制周报
+        function copyReport() {
+            const report = document.getElementById('report-preview').textContent;
+            navigator.clipboard.writeText(report).then(() => {
+                showToast('周报已复制到剪贴板', 'success');
+            }).catch(() => {
+                showToast('复制失败，请手动复制', 'error');
+            });
+        }
+
+        // 下载周报
+        function downloadReport() {
+            const report = document.getElementById('report-preview').textContent;
+            const week = document.getElementById('currentWeek').value;
+            const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `运营商合作周报_${week}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('周报已下载', 'success');
+        }
+
+        // 渲染历史列表
+        function renderHistoryList() {
+            const history = JSON.parse(localStorage.getItem('operatorProgress') || '[]');
+            const container = document.getElementById('history-list');
+
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        <p>暂无历史记录</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = history.reverse().map(item => {
+                const intents = Object.keys(OPERATORS).map(op => {
+                    const level = getIntentLevel(item.operators[op].intent);
+                    return `<span class="history-intent ${level.class}">${OPERATORS[op].name.slice(2)}：${level.label}</span>`;
+                }).join('');
+
+                return `
+                    <div class="history-item" onclick="showHistoryDetail('${item.week}')">
+                        <span class="history-week">${item.weekDisplay}</span>
+                        <div class="history-intents">${intents}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 显示历史详情
+        function showHistoryDetail(week) {
+            const history = JSON.parse(localStorage.getItem('operatorProgress') || '[]');
+            const item = history.find(h => h.week === week);
+            if (!item) return;
+
+            // 构建详细报告
+            let report = `【运营商合作周报】${item.weekDisplay}\n`;
+            report += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+            report += `📊 本周进展概要\n`;
+            report += `─────────────────\n`;
+            Object.keys(OPERATORS).forEach(op => {
+                const opData = item.operators[op];
+                const level = getIntentLevel(opData.intent);
+                report += `• ${opData.name}：${level.label}（${opData.intent.toFixed(1)}分）\n`;
+            });
+            report += `\n`;
+
+            report += `📝 详细进展\n`;
+            report += `─────────────────\n`;
+            Object.keys(OPERATORS).forEach(op => {
+                const opData = item.operators[op];
+                report += `\n【${opData.name}】\n`;
+                
+                Object.keys(opData.roles).forEach(roleId => {
+                    const role = opData.roles[roleId];
+                    report += `▸ ${role.name}（${role.statusLabel}）\n`;
+                    if (role.progress && role.progress.trim()) {
+                        report += `  ${role.progress.trim()}\n`;
+                    }
+                });
+            });
+
+            if (item.nextWeekPlan && item.nextWeekPlan.trim()) {
+                report += `\n📋 下周计划\n`;
+                report += `─────────────────\n`;
+                report += item.nextWeekPlan.trim() + '\n';
+            }
+
+            document.getElementById('modal-title').textContent = item.weekDisplay;
+            document.getElementById('modal-content').textContent = report;
+            document.getElementById('historyModal').classList.add('show');
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('historyModal').classList.remove('show');
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('historyModal')?.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                closeModal();
+            }
+        });
+
+        // 渲染趋势图
+        function renderTrendChart() {
+            const history = JSON.parse(localStorage.getItem('operatorProgress') || '[]');
+            const ctx = document.getElementById('trendChart');
+            if (!ctx) return;
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            if (history.length === 0) {
+                return;
+            }
+
+            const labels = history.map(h => h.weekDisplay);
+            const mobileData = history.map(h => h.operators.mobile.intent);
+            const unicomData = history.map(h => h.operators.unicom.intent);
+            const telecomData = history.map(h => h.operators.telecom.intent);
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: '中国移动',
+                            data: mobileData,
+                            borderColor: '#ff6b6b',
+                            backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: '中国联通',
+                            data: unicomData,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: '中国电信',
+                            data: telecomData,
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 1,
+                            max: 4,
+                            ticks: {
+                                stepSize: 0.5,
+                                callback: function(value) {
+                                    if (value >= 3.5) return '高';
+                                    if (value >= 2.5) return '中';
+                                    return '低';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Toast提示
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
